@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>进击的巨人 - 沉浸式介绍</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --titan-red: #c41e3a;
+            --titan-gold: #ffd700;
+            --titan-blue: #00bfff;
+            --titan-dark: #0a0a12;
+            --titan-purple: #9b30ff;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            background: var(--titan-dark);
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        /* 音乐控制按钮 */
+        .audio-control {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 10000;
+        }
+
+        .audio-btn {
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            border: 3px solid var(--titan-gold);
+            background: rgba(0,0,0,0.7);
+            color: var(--titan-gold);
+            font-size: 1.6rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 0 20px rgba(255,215,0,0.3);
+        }
+
+        .audio-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 30px var(--titan-gold);
+        }
+
+        /* 开场动画 */
+        .intro-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0d0d1a 0%, #1a0a0a 50%, #0a0a1a 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        .intro-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('./微信图片_20260624093542_56_293.jpg') center/cover no-repeat;
+            animation: bgPulse 8s ease-in-out infinite;
+        }
+
+        @keyframes bgPulse {
+            0%, 100% { opacity: 0.8; }
+            50% { opacity: 1; }
+        }
+
+        /* 扫描线 */
+        .scanlines {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0,0,0,0) 0px,
+                rgba(0,0,0,0) 2px,
+                rgba(0,0,0,0.1) 2px,
+                rgba(0,0,0,0.1) 4px
+            );
+            pointer-events: none;
+            z-index: 3;
+        }
+
+        .intro-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+        }
+
+        .intro-title {
+            font-size: 6rem;
+            font-weight: 900;
+            color: var(--titan-red);
+            text-shadow: 
+                0 0 30px var(--titan-red),
+                0 0 60px var(--titan-red),
+                0 0 90px var(--titan-red);
+            animation: titleGlow 2s ease-in-out infinite alternate;
+            letter-spacing: 15px;
+            margin-bottom: 20px;
+        }
+
+        @keyframes titleGlow {
+            0% { 
+                text-shadow: 
+                    0 0 30px var(--titan-red),
+                    0 0 60px var(--titan-red);
+                transform: scale(1);
+            }
+            100% { 
+                text-shadow: 
+                    0 0 50px var(--titan-red),
+                    0 0 100px var(--titan-red),
+                    0 0 150px var(--titan-red);
+                transform: scale(1.02);
+            }
+        }
+
+        .intro-subtitle {
+            font-size: 2.2rem;
+            color: var(--titan-gold);
+            letter-spacing: 15px;
+            margin-bottom: 50px;
+            text-shadow: 0 0 20px var(--titan-gold);
+        }
+
+        .intro-btn {
+            padding: 25px 80px;
+            font-size: 1.6rem;
+            background: linear-gradient(135deg, var(--titan-red), #8b0000);
+            border: 3px solid var(--titan-gold);
+            color: #fff;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: all 0.4s;
+            animation: btnPulse 2s ease-in-out infinite;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+            box-shadow: 0 0 30px rgba(196,30,58,0.5);
+        }
+
+        @keyframes btnPulse {
+            0%, 100% { box-shadow: 0 0 30px rgba(196,30,58,0.5); }
+            50% { box-shadow: 0 0 50px var(--titan-red), 0 0 80px var(--titan-gold); }
+        }
+
+        .intro-btn:hover {
+            transform: scale(1.1);
+            background: linear-gradient(135deg, #e53935, var(--titan-red));
+        }
+
+        .intro-music-btn {
+            padding: 15px 40px;
+            font-size: 1.1rem;
+            background: rgba(0, 0, 0, 0.6);
+            border: 2px solid var(--titan-gold);
+            color: var(--titan-gold);
+            border-radius: 30px;
+            cursor: pointer;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+        }
+
+        .intro-music-btn:hover {
+            background: rgba(255, 215, 0, 0.2);
+            transform: scale(1.05);
+        }
+
+        .intro-hint {
+            position: absolute;
+            bottom: 50px;
+            font-size: 1rem;
+            color: rgba(255,255,255,0.5);
+            animation: hintBounce 2s ease-in-out infinite;
+        }
+
+        @keyframes hintBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* 主导航 */
+        .main-nav {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: linear-gradient(180deg, rgba(10,10,18,0.98) 0%, rgba(10,10,18,0.9) 100%);
+            padding: 15px 0;
+            z-index: 1000;
+            border-bottom: 2px solid var(--titan-gold);
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-container {
+            max-width: 1300px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 30px;
+        }
+
+        .nav-logo {
+            font-size: 1.6rem;
+            color: var(--titan-gold);
+            font-weight: bold;
+            text-shadow: 0 0 10px var(--titan-gold);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 35px;
+        }
+
+        .nav-links a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 1.05rem;
+            transition: all 0.3s;
+            padding: 5px 15px;
+            border-radius: 5px;
+        }
+
+        .nav-links a:hover {
+            color: var(--titan-gold);
+            background: rgba(255,215,0,0.1);
+        }
+
+        /* 主内容 */
+        .main-content {
+            display: none;
+            opacity: 0;
+            transition: opacity 1.5s;
+        }
+
+        /* 英雄区 */
+        .hero {
+            display: none;
+            min-height: 100vh;
+            background: linear-gradient(180deg, rgba(10,10,18,0.95) 0%, rgba(10,10,18,0.8) 100%);
+            padding: 120px 20px 80px;
+            text-align: center;
+            position: relative;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at center, rgba(196,30,58,0.1) 0%, transparent 70%);
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero h2 {
+            font-size: 3.5rem;
+            color: var(--titan-gold);
+            margin-bottom: 25px;
+            text-shadow: 0 0 30px var(--titan-gold);
+        }
+
+        .hero p {
+            font-size: 1.25rem;
+            max-width: 900px;
+            margin: 0 auto 40px;
+            line-height: 2;
+            color: #ccc;
+        }
+
+        .hero-tagline {
+            font-size: 1.8rem;
+            color: var(--titan-red);
+            font-style: italic;
+            margin-top: 30px;
+            text-shadow: 0 0 20px var(--titan-red);
+        }
+
+        /* 章节标题 */
+        .section-header {
+            text-align: center;
+            margin-bottom: 60px;
+            padding-top: 40px;
+        }
+
+        .section-title {
+            font-size: 3.2rem;
+            color: var(--titan-gold);
+            margin-bottom: 15px;
+            text-shadow: 0 0 20px var(--titan-gold);
+        }
+
+        .section-subtitle {
+            font-size: 1.2rem;
+            color: #888;
+        }
+
+        /* 主角团 */
+        .characters {
+            display: none;
+            padding: 80px 20px;
+            background: linear-gradient(180deg, var(--titan-dark) 0%, #12121f 50%, var(--titan-dark) 100%);
+        }
+
+        .characters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 35px;
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        .character-card {
+            background: linear-gradient(135deg, rgba(196,30,58,0.15), rgba(10,10,18,0.95));
+            border: 2px solid var(--titan-red);
+            border-radius: 25px;
+            padding: 35px 25px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.4s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .character-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,215,0,0.1), transparent);
+            transform: rotate(45deg);
+            transition: all 0.5s;
+            opacity: 0;
+        }
+
+        .character-card:hover::before {
+            opacity: 1;
+            animation: shine 1s;
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) rotate(45deg); }
+        }
+
+        .character-card:hover {
+            transform: translateY(-15px) scale(1.03);
+            box-shadow: 0 25px 50px rgba(196,30,58,0.4);
+            border-color: var(--titan-gold);
+        }
+
+        .character-avatar {
+            width: 120px;
+            height: 120px;
+            margin-bottom: 20px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--titan-gold);
+            box-shadow: 0 0 20px var(--titan-gold);
+        }
+
+        .character-name {
+            font-size: 2rem;
+            color: var(--titan-gold);
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .character-role {
+            font-size: 1rem;
+            color: var(--titan-red);
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .character-desc {
+            font-size: 0.95rem;
+            color: #aaa;
+            line-height: 1.7;
+        }
+
+        /* 时间线 */
+        .timeline-section {
+            display: none;
+            padding: 80px 20px;
+            background: var(--titan-dark);
+            overflow-x: auto;
+        }
+
+        .timeline-container {
+            display: flex;
+            gap: 50px;
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 30px 20px;
+            min-width: max-content;
+        }
+
+        .timeline-item {
+            flex: 0 0 320px;
+            background: linear-gradient(135deg, rgba(10,10,18,0.95), rgba(25,25,45,0.9));
+            border: 2px solid var(--titan-blue);
+            border-radius: 20px;
+            padding: 30px;
+            position: relative;
+            transition: all 0.4s;
+        }
+
+        .timeline-item:hover {
+            transform: translateY(-15px) scale(1.05);
+            box-shadow: 0 25px 50px rgba(0,191,255,0.3);
+            border-color: var(--titan-gold);
+        }
+
+        .timeline-date {
+            font-size: 2rem;
+            color: var(--titan-gold);
+            font-weight: 900;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px var(--titan-gold);
+            animation: dateGlow 3s ease-in-out infinite;
+        }
+
+        @keyframes dateGlow {
+            0%, 100% { text-shadow: 0 0 20px var(--titan-gold); }
+            50% { text-shadow: 0 0 40px var(--titan-gold), 0 0 60px rgba(255,215,0,0.5); }
+        }
+
+        .timeline-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            animation: iconFloat 2s ease-in-out infinite;
+        }
+
+        @keyframes iconFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .timeline-title {
+            font-size: 1.5rem;
+            color: #fff;
+            margin-bottom: 15px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            position: relative;
+            padding-bottom: 10px;
+        }
+
+        .timeline-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 50px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--titan-red), var(--titan-gold));
+        }
+
+        .timeline-desc {
+            font-size: 1rem;
+            color: #ccc;
+            line-height: 2;
+            text-align: justify;
+        }
+
+        .timeline-desc .highlight {
+            color: var(--titan-gold);
+            font-weight: bold;
+            text-shadow: 0 0 10px rgba(255,215,0,0.5);
+        }
+
+        .timeline-quote {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(196,30,58,0.1);
+            border-left: 4px solid var(--titan-red);
+            color: #ddd;
+            font-style: italic;
+            font-size: 0.95rem;
+            animation: quoteFade 1s ease-out;
+        }
+
+        @keyframes quoteFade {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .timeline-line {
+            position: absolute;
+            top: 50%;
+            left: -50px;
+            width: 50px;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, var(--titan-blue));
+        }
+
+        .timeline-item:first-child .timeline-line {
+            display: none;
+        }
+
+        /* 视频区 */
+        .videos-section {
+            display: none;
+            padding: 80px 20px;
+            background: linear-gradient(180deg, #12121f 0%, var(--titan-dark) 100%);
+        }
+
+        .videos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+            gap: 35px;
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        .video-card {
+            background: linear-gradient(135deg, rgba(196,30,58,0.2), rgba(10,10,18,0.95));
+            border: 2px solid var(--titan-red);
+            border-radius: 20px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.4s;
+        }
+
+        .video-card:hover {
+            transform: translateY(-15px);
+            box-shadow: 0 25px 50px rgba(196,30,58,0.4);
+            border-color: var(--titan-gold);
+        }
+
+        .video-thumbnail {
+            height: 220px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .video-play {
+            width: 90px;
+            height: 90px;
+            background: rgba(196,30,58,0.95);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            color: #fff;
+            transition: all 0.4s;
+            box-shadow: 0 0 30px var(--titan-red);
+        }
+
+        .video-card:hover .video-play {
+            transform: scale(1.15);
+            box-shadow: 0 0 50px var(--titan-red);
+        }
+
+        .video-info {
+            padding: 25px;
+        }
+
+        .video-title {
+            font-size: 1.3rem;
+            color: var(--titan-gold);
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .video-desc {
+            font-size: 0.95rem;
+            color: #888;
+        }
+
+        /* 巨人图鉴 */
+        .titans-section {
+            display: none;
+            padding: 80px 20px;
+            background: var(--titan-dark);
+        }
+
+        .titans-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 30px;
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        .titan-card {
+            background: linear-gradient(135deg, rgba(155,48,255,0.15), rgba(10,10,18,0.95));
+            border: 2px solid var(--titan-purple);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            transition: all 0.4s;
+        }
+
+        .titan-card:hover {
+            transform: translateY(-15px);
+            box-shadow: 0 25px 50px rgba(155,48,255,0.3);
+            border-color: var(--titan-gold);
+        }
+
+        .titan-icon {
+            width: 100px;
+            height: 100px;
+            margin-bottom: 15px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--titan-purple);
+            box-shadow: 0 0 15px var(--titan-purple);
+        }
+
+        .titan-name {
+            font-size: 1.5rem;
+            color: var(--titan-purple);
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .titan-holder {
+            font-size: 1rem;
+            color: var(--titan-gold);
+            margin-bottom: 15px;
+        }
+
+        .titan-ability {
+            font-size: 0.9rem;
+            color: #aaa;
+            line-height: 1.6;
+        }
+
+        /* 主题探讨 */
+        .themes-section {
+            display: none;
+            padding: 80px 20px;
+            background: linear-gradient(180deg, var(--titan-dark) 0%, #12121f 100%);
+        }
+
+        .themes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 35px;
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        .theme-card {
+            background: linear-gradient(135deg, rgba(255,215,0,0.08), rgba(10,10,18,0.95));
+            border: 2px solid var(--titan-gold);
+            border-radius: 20px;
+            padding: 35px;
+            transition: all 0.4s;
+        }
+
+        .theme-card:hover {
+            transform: translateY(-15px);
+            box-shadow: 0 25px 50px rgba(255,215,0,0.2);
+        }
+
+        .theme-title {
+            font-size: 1.6rem;
+            color: var(--titan-gold);
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .theme-desc {
+            font-size: 1rem;
+            color: #bbb;
+            line-height: 1.9;
+        }
+
+        /* 页脚 */
+        .footer {
+            display: none;
+            text-align: center;
+            padding: 50px 20px;
+            background: #050508;
+            border-top: 3px solid var(--titan-red);
+        }
+
+        .footer-logo {
+            font-size: 2rem;
+            color: var(--titan-gold);
+            margin-bottom: 15px;
+        }
+
+        .footer p {
+            color: #555;
+            font-size: 1rem;
+        }
+
+        /* 粒子效果 */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .particle {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: var(--titan-gold);
+            border-radius: 50%;
+            animation: particleFall linear infinite;
+            opacity: 0.5;
+        }
+
+        @keyframes particleFall {
+            0% { transform: translateY(-100px) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.5; }
+            90% { opacity: 0.5; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+
+        /* 模态框 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.92);
+            z-index: 10000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #15152a, #0a0a15);
+            border: 3px solid var(--titan-gold);
+            border-radius: 25px;
+            padding: 45px;
+            max-width: 650px;
+            width: 100%;
+            position: relative;
+            animation: modalSlide 0.4s ease;
+        }
+
+        @keyframes modalSlide {
+            from { transform: translateY(-60px) scale(0.9); opacity: 0; }
+            to { transform: translateY(0) scale(1); opacity: 1; }
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 25px;
+            font-size: 2.5rem;
+            color: #fff;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .modal-close:hover {
+            color: var(--titan-red);
+        }
+
+        .modal-avatar {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-bottom: 25px;
+            border: 4px solid var(--titan-gold);
+            box-shadow: 0 0 30px var(--titan-gold);
+        }
+
+        .modal-name {
+            font-size: 2.8rem;
+            color: var(--titan-gold);
+            text-align: center;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px var(--titan-gold);
+        }
+
+        .modal-role {
+            font-size: 1.3rem;
+            color: var(--titan-red);
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .modal-section {
+            margin-bottom: 22px;
+        }
+
+        .modal-section h4 {
+            color: var(--titan-gold);
+            margin-bottom: 12px;
+            font-size: 1.15rem;
+        }
+
+        .modal-section p {
+            color: #ccc;
+            line-height: 1.8;
+            font-size: 1rem;
+        }
+
+        .modal-quote {
+            font-style: italic;
+            color: var(--titan-blue);
+            padding: 18px;
+            background: rgba(0,191,255,0.08);
+            border-left: 4px solid var(--titan-blue);
+            margin-top: 20px;
+            font-size: 1.1rem;
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .intro-title { font-size: 3.5rem; letter-spacing: 8px; }
+            .intro-subtitle { font-size: 1.3rem; letter-spacing: 8px; }
+            .section-title { font-size: 2.2rem; }
+            .hero h2 { font-size: 2.2rem; }
+            .nav-links { display: none; }
+            .timeline-container { padding: 20px; }
+            .timeline-item { flex: 0 0 280px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- 背景音乐 -->
+    <audio id="bgmAudio" loop>
+        <source src="./call of slience.mp4" type="audio/mpeg">
+    </audio>
+
+    <!-- 音频控制 -->
+    <div class="audio-control">
+        <button class="audio-btn" onclick="toggleAudio()" id="audioBtn">🔇</button>
+    </div>
+
+    <!-- 开场动画 -->
+    <div class="intro-screen" id="introScreen" onclick="enterSite()">
+        <div class="intro-bg"></div>
+        <div class="scanlines"></div>
+        <div class="intro-content">
+            <h1 class="intro-title">進撃の巨人</h1>
+            <p class="intro-subtitle">ATTACK ON TITAN</p>
+            <button class="intro-music-btn" id="introMusicBtn" onclick="toggleIntroMusic()">🎵 播放音乐</button>
+            <button class="intro-btn">🎮 点击进入</button>
+        </div>
+        <div class="intro-hint">献给所有追求自由的灵魂</div>
+    </div>
+
+    <!-- 主导航 -->
+    <nav class="main-nav" id="mainNav">
+        <div class="nav-container">
+            <div class="nav-logo">🦅 进击的巨人</div>
+            <div class="nav-links">
+                <a href="#characters">主角团</a>
+                <a href="#timeline">故事时间线</a>
+                <a href="#videos">精彩视频</a>
+                <a href="#titans">巨人图鉴</a>
+                <a href="#themes">主题探讨</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主内容 -->
+    <main class="main-content" id="mainContent">
+        <!-- 英雄区 -->
+        <section class="hero" id="hero">
+            <div class="hero-content">
+                <h2>🔥 致我们终将迈向自由的灵魂</h2>
+                <p>《进击的巨人》是日本漫画家谏山创创作的黑暗奇幻巨作，讲述人类与巨人之间生存搏斗的史诗故事。在这个被巨人支配的世界里，人类最小的自由，就是追求自由本身。</p>
+                <div class="hero-tagline">"因为我已经降生到这个世上了！"</div>
+            </div>
+        </section>
+
+        <!-- 主角团 -->
+        <section class="characters" id="characters">
+            <div class="section-header">
+                <h2 class="section-title">👥 调查兵团 - 主角团</h2>
+                <p class="section-subtitle">献出心脏的人们</p>
+            </div>
+            <div class="characters-grid">
+                <div class="character-card" onclick="showCharacter('eren')">
+                    <img class="character-avatar" src="./eren.jpg" alt="艾伦·耶格尔">
+                    <div class="character-name">艾伦·耶格尔</div>
+                    <div class="character-role">进击的巨人 / 始祖巨人</div>
+                    <div class="character-desc">为了自由而战的男人，从渴望杀光巨人的少年，成长为改变世界命运的存在...</div>
+                </div>
+                <div class="character-card" onclick="showCharacter('mikasa')">
+                    <img class="character-avatar" src="./sanli.jpg" alt="三笠·阿克曼">
+                    <div class="character-name">三笠·阿克曼</div>
+                    <div class="character-role">阿克曼家族后人</div>
+                    <div class="character-desc">拥有最强战斗力的女性，为了守护艾伦可以放弃一切的存在...</div>
+                </div>
+                <div class="character-card" onclick="showCharacter('armin')">
+                    <img class="character-avatar" src="./armin.jpg" alt="阿明·阿诺德">
+                    <div class="character-name">阿明·阿诺德</div>
+                    <div class="character-role">超大型巨人</div>
+                    <div class="character-desc">梦想看到大海的少年，用智慧和勇气成为人类的希望...</div>
+                </div>
+                <div class="character-card" onclick="showCharacter('levi')">
+                    <img class="character-avatar" src="./levi.jpg" alt="利威尔·阿克曼">
+                    <div class="character-name">利威尔·阿克曼</div>
+                    <div class="character-role">人类最强士兵</div>
+                    <div class="character-desc">即便知道是地狱，也要完成任务的地狱里最强的男人...</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 时间线 -->
+        <section class="timeline-section" id="timeline">
+            <div class="section-header">
+                <h2 class="section-title">📅 故事时间线</h2>
+                <p class="section-subtitle">人类与巨人的百年战争 | 从绝望到觉醒的史诗</p>
+            </div>
+            <div class="timeline-container">
+                <div class="timeline-item">
+                    <div class="timeline-date">845年</div>
+                    <div class="timeline-icon">💀</div>
+                    <div class="timeline-title">玛利亚之墙陷落</div>
+                    <div class="timeline-desc">那一天，人类终于回想起了，被巨人支配的恐怖，以及被囚禁在鸟笼中的屈辱。超大型巨人以压倒性的力量攻破了百年和平的壁垒，巨大的脚掌踏碎了无数家庭的梦想。艾伦在废墟中亲眼目睹母亲被巨人吞噬，幼小的心灵被刻下永恒的伤痕。他紧握拳头，立下了残酷的誓言——<span class="highlight">"我要把所有巨人都驱逐出去，一个不留！"</span></div>
+                    <div class="timeline-quote">"妈妈...我一定会...把巨人全部消灭！"</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-date">850年</div>
+                    <div class="timeline-icon">⚡</div>
+                    <div class="timeline-title">艾伦首次巨人化</div>
+                    <div class="timeline-desc">在面临绝境的生死关头，艾伦的身体发生了异变。他化为了15米高的巨人，以野兽般的力量撕裂了敌人。但这份力量并没有带来荣耀，反而让他被视为怪物。在恐惧与排斥中，他开始明白——<span class="highlight">"力量本身没有善恶，关键在于使用者的意志。"</span>这是他踏上残酷命运之路的第一步。</div>
+                    <div class="timeline-quote">"我是人类的敌人吗...?"</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-date">850年</div>
+                    <div class="timeline-icon">🔍</div>
+                    <div class="timeline-title">真相逐渐浮现</div>
+                    <div class="timeline-desc">女型巨人阿尼的出现，揭开了巨人之谜的一角。调查兵团在牺牲与挣扎中逐渐逼近真相——<span class="highlight">"巨人并非天生的怪物，他们曾是和我们一样的人类。"</span>这一发现颠覆了所有人的认知，也让这场战争的本质变得更加复杂。艾伦开始怀疑，真正的敌人究竟是谁？</div>
+                    <div class="timeline-quote">"墙的另一边...到底有什么?"</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-date">854年</div>
+                    <div class="timeline-icon">🌊</div>
+                    <div class="timeline-title">海的那边</div>
+                    <div class="timeline-desc">历经无数牺牲，调查兵团终于抵达了海边。当艾伦第一次触摸到大海时，他的眼中没有预想的喜悦，只有无尽的迷茫。因为他终于明白——<span class="highlight">"海的那边不是自由，而是敌人。"</span>这场战争从一开始就不是人类与巨人的战争，而是人类之间的战争。</div>
+                    <div class="timeline-quote">"如果把海对面的敌人全部杀光，我们就能自由了吗?"</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-date">854年</div>
+                    <div class="timeline-icon">🌋</div>
+                    <div class="timeline-title">地鸣发动</div>
+                    <div class="timeline-desc">为了保护帕拉迪岛的同伴，艾伦做出了最残酷的选择——发动地鸣。数以万计的超大型巨人从城墙中涌出，如同海啸般踏平世界。这是一场没有胜利者的战争，艾伦背负着全人类的仇恨，走向了黑暗的深渊。<span class="highlight">"自由是什么?是毁灭一切，还是被一切毁灭?"</span></div>
+                    <div class="timeline-quote">"我要...把这个世界...全部毁掉!"</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-date">854年</div>
+                    <div class="timeline-icon">⚔️</div>
+                    <div class="timeline-title">终焉之战</div>
+                    <div class="timeline-desc">最终，三笠举起了刀，斩下了艾伦的头颅。巨人之力消散，大地恢复了平静。这场跨越百年的战争终于结束，但代价是无数生命的逝去。当夕阳染红天空，人们终于明白——<span class="highlight">"真正的自由，不是战胜敌人，而是学会与自己和解。"</span></div>
+                    <div class="timeline-quote">"一路走好...艾伦"</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 视频区 -->
+        <section class="videos-section" id="videos">
+            <div class="section-header">
+                <h2 class="section-title">🎬 精彩视频</h2>
+                <p class="section-subtitle">进击的巨人名场面集锦</p>
+            </div>
+            <div class="videos-grid">
+                <div class="video-card" onclick="openVideo('video1')">
+                    <div class="video-thumbnail" style="background: linear-gradient(135deg, #c41e3a, #8b0000);">
+                        <div class="video-play">▶</div>
+                    </div>
+                    <div class="video-info">
+                        <div class="video-title">一路走好 艾伦</div>
+                        <div class="video-desc">#艾笠 感人瞬间，艾伦的最后时刻</div>
+                    </div>
+                </div>
+                <div class="video-card" onclick="openVideo('video2')">
+                    <div class="video-thumbnail" style="background: linear-gradient(135deg, #00bfff, #006994);">
+                        <div class="video-play">▶</div>
+                    </div>
+                    <div class="video-info">
+                        <div class="video-title">献出心脏的结局</div>
+                        <div class="video-desc">#利威尔 #自由之翼 献出心脏的壮烈结局</div>
+                    </div>
+                </div>
+                <div class="video-card" onclick="openVideo('video3')">
+                    <div class="video-thumbnail" style="background: linear-gradient(135deg, #ffd700, #ff8c00);">
+                        <div class="video-play">▶</div>
+                    </div>
+                    <div class="video-info">
+                        <div class="video-title">救世主</div>
+                        <div class="video-desc">震撼剪辑，巨人世界的救世主时刻</div>
+                    </div>
+                </div>
+                <div class="video-card" onclick="openVideo('video4')">
+                    <div class="video-thumbnail" style="background: linear-gradient(135deg, #c41e3a, #9b30ff);">
+                        <div class="video-play">⚔️</div>
+                    </div>
+                    <div class="video-info">
+                        <div class="video-title">兵长砍猴</div>
+                        <div class="video-desc">#动漫剪辑 #进击的矮人 兵长的华丽战斗</div>
+                    </div>
+                </div>
+                <div class="video-card" onclick="openVideo('video5')">
+                    <div class="video-thumbnail" style="background: linear-gradient(135deg, #00bfff, #004d66);">
+                        <div class="video-play">🏰</div>
+                    </div>
+                    <div class="video-info">
+                        <div class="video-title">巨人的魅力</div>
+                        <div class="video-desc">#立体机动装置 #自由之翼 感受巨人的魅力</div>
+                    </div>
+                </div>
+                <div class="video-card" onclick="openVideo('video6')">
+                    <div class="video-thumbnail" style="background: linear-gradient(135deg, #ffd700, #c41e3a);">
+                        <div class="video-play">👧</div>
+                    </div>
+                    <div class="video-info">
+                        <div class="video-title">三笠艾伦</div>
+                        <div class="video-desc">#三笠 小女孩的巨人化与心爱的男孩</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 巨人图鉴 -->
+        <section class="titans-section" id="titans">
+            <div class="section-header">
+                <h2 class="section-title">👹 九大巨人</h2>
+                <p class="section-subtitle">尤弥尔的子民</p>
+            </div>
+            <div class="titans-grid">
+                <div class="titan-card">
+                    <img class="titan-icon" src="./titan1.png" alt="始祖巨人">
+                    <div class="titan-name">始祖巨人</div>
+                    <div class="titan-holder">艾伦·耶格尔</div>
+                    <div class="titan-ability">能够操控艾尔迪亚人的记忆与身体，拥有坐标之力</div>
+                </div>
+                <div class="titan-card">
+                    <img class="titan-icon" src="./titan2.jpg" alt="超大型巨人">
+                    <div class="titan-name">超大型巨人</div>
+                    <div class="titan-holder">阿明·阿诺德</div>
+                    <div class="titan-ability">巨大身躯，蒸气爆发，破坏力惊人</div>
+                </div>
+                <div class="titan-card">
+                    <img class="titan-icon" src="./titan3.jpg" alt="铠之巨人">
+                    <div class="titan-name">铠之巨人</div>
+                    <div class="titan-holder">莱纳·布朗</div>
+                    <div class="titan-ability">全身覆盖坚硬铠甲，刀枪不入</div>
+                </div>
+                <div class="titan-card">
+                    <img class="titan-icon" src="./titan4.jpg" alt="鄂之巨人">
+                    <div class="titan-name">鄂之巨人</div>
+                    <div class="titan-holder">波尔克·加里亚德</div>
+                    <div class="titan-ability">锋利的爪牙，咬合力惊人</div>
+                </div>
+                <div class="titan-card">
+                    <img class="titan-icon" src="./titan5.jpg" alt="女巨人">
+                    <div class="titan-name">女型巨人</div>
+                    <div class="titan-holder">阿尼·利昂纳德</div>
+                    <div class="titan-ability">敏捷的身姿，擅长诱敌与潜伏</div>
+                </div>
+                <div class="titan-card">
+                    <img class="titan-icon" src="./titan6.jpg" alt="兽之巨人">
+                    <div class="titan-name">兽之巨人</div>
+                    <div class="titan-holder">吉克·耶格尔</div>
+                    <div class="titan-ability">拥有动物形态，能够操控艾尔迪亚人</div>
+                </div>
+                <div class="titan-card">
+                    <img class="titan-icon" src="./titan7.jpg" alt="车力巨人">
+                    <div class="titan-name">车力巨人</div>
+                    <div class="titan-holder">皮克·芬格尔</div>
+                    <div class="titan-ability">四足行走，高机动性，擅长侦察</div>
+                </div>
+                <div class="titan-card">
+                    <img class="titan-icon" src="./titan8.jpeg" alt="进击的巨人">
+                    <div class="titan-name">进击的巨人</div>
+                    <div class="titan-holder">艾伦·耶格尔</div>
+                    <div class="titan-ability">不受始祖巨人控制，永远为自由而战</div>
+                </div>
+                <div class="titan-card">
+                    <img class="titan-icon" src="./titan9.jpeg" alt="战锤巨人">
+                    <div class="titan-name">战锤巨人</div>
+                    <div class="titan-holder">艾伦·耶格尔</div>
+                    <div class="titan-ability">可远程制造硬质化武器，无需本体接触</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 主题探讨 -->
+        <section class="themes-section" id="themes">
+            <div class="section-header">
+                <h2 class="section-title">💭 核心主题</h2>
+                <p class="section-subtitle">进击的巨人所探讨的深层意义</p>
+            </div>
+            <div class="themes-grid">
+                <div class="theme-card">
+                    <div class="theme-title">🦅 自由与束缚</div>
+                    <div class="theme-desc">"在杀死所有巨人之后，我就能获得自由了吗？" 艾伦穷尽一生追求自由，却发现真正的束缚从来不是墙外的巨人，而是人心中的偏见与仇恨。</div>
+                </div>
+                <div class="theme-card">
+                    <div class="theme-title">⚖️ 正义与邪恶</div>
+                    <div class="theme-desc">墙内人是无辜的受害者，还是马莱眼中的恶魔？敌我之分，往往取决于观察的立场。《进击的巨人》打破了简单的善恶二元论。</div>
+                </div>
+                <div class="theme-card">
+                    <div class="theme-title">👤 身份与认同</div>
+                    <div class="theme-desc">艾尔迪亚人、马莱人、艾尔迪亚复权派... 当血脉成为诅咒，身份成为枷锁，我们还能成为什么样的人？</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 页脚 -->
+        <footer class="footer" id="footer">
+            <div class="footer-logo">🦅 献出心脏 🦅</div>
+            <p>进击的巨人 | Attack on Titan | 谏山创</p>
+            <p style="margin-top:10px; color:#333;">艾尔文·史密斯说过："献出心脏！"</p>
+        </footer>
+    </main>
+
+    <!-- 角色详情模态框 -->
+    <div class="modal" id="characterModal" onclick="closeModal(event)">
+        <div class="modal-content" id="modalContent" onclick="event.stopPropagation()">
+            <span class="modal-close" onclick="closeModal()">&times;</span>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <!-- 粒子容器 -->
+    <div class="particles" id="particles"></div>
+
+    <script>
+        // 抖音视频链接
+        const videoLinks = {
+            video1: 'https://v.douyin.com/N85f5cwCQRE/',
+            video2: 'https://v.douyin.com/2wPiYyGE98Q/',
+            video3: 'https://v.douyin.com/1nR_hojcuRU/',
+            video4: 'https://v.douyin.com/wBdBlFC_oKM/',
+            video5: 'https://v.douyin.com/CbfFoglZyro/',
+            video6: 'https://v.douyin.com/f-AW7RPiX1k/'
+        };
+
+        // 角色数据
+        const characters = {
+            eren: {
+                avatar: './eren.jpg',
+                name: '艾伦·耶格尔',
+                role: '进击的巨人 / 始祖巨人持有者',
+                story: '艾伦·耶格尔是故事的核心人物。在亲眼目睹母亲被巨人吞噬后，他立下了消灭所有巨人的誓言。加入调查兵团后，他觉醒了巨人之力，成为了能够变身为进击的巨人的特殊存在。',
+                ability: '巨人化能力，可召唤始祖巨人的力量发动"地鸣"',
+                quote: '"因为我已经降生到这个世上了！"'
+            },
+            mikasa: {
+                avatar: './sanli.jpg',
+                name: '三笠·阿克曼',
+                role: '阿克曼家族后人',
+                story: '三笠是艾伦的青梅竹马，在艾伦救她于危难之后，两人结为家人。她拥有阿克曼血统的强大战斗力，是调查兵团中最强的士兵之一。',
+                ability: '阿克曼血统赋予的顶级战斗本能，立体机动装置大师',
+                quote: '"如果有思念的人，就朝着他的方向走下去吧。"'
+            },
+            armin: {
+                avatar: './armin.jpg',
+                name: '阿明·阿诺德',
+                role: '超大型巨人持有者',
+                story: '阿明是艾伦最亲密的朋友，从小就梦想着看到大海外的世界。他虽然身体弱小，但拥有超越常人的智慧和洞察力，是调查兵团的智囊担当。',
+                ability: '继承超大型巨人之力，拥有战略性思维和领导能力',
+                quote: '"梦想着海的对面，一定有什么在等着我们。"'
+            },
+            levi: {
+                avatar: './levi.jpg',
+                name: '利威尔·阿克曼',
+                role: '人类最强士兵',
+                story: '利威尔是调查兵团的利刃，被称为"人类最强"。他虽然外表冷漠，但内心深处珍视同伴。即使面对再强大的敌人，他也能冷静应对。',
+                ability: '人类最强的战斗力，立体机动装置技术登峰造极',
+                quote: '"在杀死你之前，我还可以忍受。"'
+            }
+        };
+
+        // 进入网站
+        function enterSite() {
+            const audio = document.getElementById('bgmAudio');
+            audio.play().catch(() => {});
+            document.getElementById('audioBtn').textContent = '🔊';
+            
+            document.getElementById('introScreen').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('introScreen').style.display = 'none';
+                document.getElementById('mainNav').style.display = 'block';
+                document.getElementById('mainContent').style.display = 'block';
+                document.getElementById('hero').style.display = 'flex';
+                document.getElementById('characters').style.display = 'block';
+                document.getElementById('timeline').style.display = 'block';
+                document.getElementById('videos').style.display = 'block';
+                document.getElementById('titans').style.display = 'block';
+                document.getElementById('themes').style.display = 'block';
+                document.getElementById('footer').style.display = 'block';
+                
+                setTimeout(() => {
+                    document.getElementById('mainContent').style.opacity = '1';
+                }, 100);
+                
+                createParticles();
+            }, 1000);
+        }
+
+        // 音频控制
+        function toggleAudio() {
+            const audio = document.getElementById('bgmAudio');
+            const btn = document.getElementById('audioBtn');
+            const introBtn = document.getElementById('introMusicBtn');
+            if (audio.paused) {
+                audio.play().catch(() => {});
+                btn.textContent = '🔊';
+                if (introBtn) introBtn.textContent = '🎵 播放中';
+            } else {
+                audio.pause();
+                btn.textContent = '🔇';
+                if (introBtn) introBtn.textContent = '🎵 暂停';
+            }
+        }
+
+        // 开场界面音乐控制
+        function toggleIntroMusic() {
+            const audio = document.getElementById('bgmAudio');
+            const introBtn = document.getElementById('introMusicBtn');
+            const audioBtn = document.getElementById('audioBtn');
+            if (audio.paused) {
+                audio.play().catch(() => {});
+                introBtn.textContent = '🎵 播放中';
+                if (audioBtn) audioBtn.textContent = '🔊';
+            } else {
+                audio.pause();
+                introBtn.textContent = '🎵 暂停';
+                if (audioBtn) audioBtn.textContent = '🔇';
+            }
+        }
+
+        // 打开视频
+        function openVideo(videoId) {
+            window.open(videoLinks[videoId], '_blank');
+        }
+
+        // 显示角色详情
+        function showCharacter(id) {
+            const char = characters[id];
+            const body = document.getElementById('modalBody');
+            
+            body.innerHTML = `
+                <img class="modal-avatar" src="${char.avatar}" alt="${char.name}">
+                <div class="modal-name">${char.name}</div>
+                <div class="modal-role">${char.role}</div>
+                <div class="modal-section">
+                    <h4>📖 角色故事</h4>
+                    <p>${char.story}</p>
+                </div>
+                <div class="modal-section">
+                    <h4>⚡ 核心能力</h4>
+                    <p>${char.ability}</p>
+                </div>
+                <div class="modal-quote">"${char.quote}"</div>
+            `;
+            
+            document.getElementById('characterModal').style.display = 'flex';
+        }
+
+        // 关闭模态框
+        function closeModal(e) {
+            if (!e || e.target === document.getElementById('characterModal')) {
+                document.getElementById('characterModal').style.display = 'none';
+            }
+        }
+
+        // ESC关闭
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeModal();
+        });
+
+        // 粒子效果
+        function createParticles() {
+            const container = document.getElementById('particles');
+            container.innerHTML = '';
+            for (let i = 0; i < 60; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDuration = (Math.random() * 12 + 8) + 's';
+                particle.style.animationDelay = (Math.random() * 5) + 's';
+                particle.style.width = (Math.random() * 3 + 2) + 'px';
+                particle.style.height = particle.style.width;
+                container.appendChild(particle);
+            }
+        }
+
+        // 平滑滚动
+        document.querySelectorAll('.nav-links a').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const target = document.querySelector(link.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
